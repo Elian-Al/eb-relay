@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Retour de connexion temporaire</title>
+</head>
+<body>
+  <main>
+    <h1>Retour de connexion temporaire</h1>
+    <p id="status">Transmission du retour vers l’ordinateur local…</p>
+    <p>Cette page ne contient aucune donnée bancaire et ne conserve aucune information.</p>
+  </main>
+  <script>
+    (() => {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get('code');
+      const state = params.get('state');
+      const error = params.get('error');
+      const errorDescription = params.get('error_description');
+      const status = document.getElementById('status');
+
+      if (error) {
+        status.textContent = 'Autorisation annulée ou refusée. Vous pouvez fermer cette page et retourner dans Hermes.';
+        return;
+      }
+      if (!code || !state) {
+        status.textContent = 'Paramètres de retour incomplets. Retournez dans Hermes pour relancer la connexion.';
+        return;
+      }
+
+      const target = new URL('https://localhost:8443/callback');
+      target.searchParams.set('code', code);
+      target.searchParams.set('state', state);
+      status.textContent = 'Redirection vers l’ordinateur local. Si rien ne se passe, copiez l’adresse affichée dans Hermes.';
+      window.location.replace(target.toString());
+    })();
+  </script>
+</body>
+</html>
